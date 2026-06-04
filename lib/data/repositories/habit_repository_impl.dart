@@ -10,7 +10,7 @@ class HabitRepositoryImpl implements HabitRepository {
   Future<List<Habit>> getHabits() async {
     final prefs = await SharedPreferences.getInstance();
     final String? habitsJson = prefs.getString(_storageKey);
-    
+
     if (habitsJson == null) return [];
 
     try {
@@ -24,9 +24,11 @@ class HabitRepositoryImpl implements HabitRepository {
   @override
   Future<void> saveHabits(List<Habit> habits) async {
     final prefs = await SharedPreferences.getInstance();
-    final List<Map<String, dynamic>> jsonList = habits.map((h) => h.toJson()).toList();
+    final List<Map<String, dynamic>> jsonList = habits
+        .map((h) => h.toJson())
+        .toList();
     final String encodedData = jsonEncode(jsonList);
-    
+
     await prefs.setString(_storageKey, encodedData);
   }
 }

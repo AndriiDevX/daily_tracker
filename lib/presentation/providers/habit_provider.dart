@@ -31,35 +31,47 @@ class HabitNotifier extends StateNotifier<List<Habit>> {
     await _repository.saveHabits(state);
   }
 
-  Habit _updateHabitCompletion(Habit habit) {
+  Future<void> updateHabitCompletion(String id) async {
     final today = DateTime.now();
-    List<DateTime> updatedDates = List.from(habit.completedDates);
 
-    if (habit.isCompletedToday) {
-      updatedDates.removeWhere(
-        (d) =>
-            d.year == today.year &&
-            d.month == today.month &&
-            d.day == today.day,
-      );
+    state = state.map((habit) {
+      if (habit.id == id) {
+        List<DateTime> updatedDates = List.from(habit.completedDates);
 
-      int newStreak = habit.streak > 0 ? habit.streak - 1 : 0;
-      return habit.copyWith(completedDates: updatedDates, streak: newStreak);
-    } else {
-      updatedDates.add(today);
-      return habit.copyWith(
-        completedDates: updatedDates,
-        streak: habit.streak + 1,
-      );
-    }
+        if (habit.isCompletedToday) {
+          updatedDates.removeWhere(
+            (d) =>
+                d.year == today.year &&
+                d.month == today.month &&
+                d.day == today.day,
+          );
+
+          int newStreak = habit.streak > 0 ? habit.streak - 1 : 0;
+          return habit.copyWith(
+            completedDates: updatedDates,
+            streak: newStreak,
+          );
+        } else {
+          updatedDates.add(today);
+          return habit.copyWith(
+            completedDates: updatedDates,
+            streak: habit.streak + 1,
+          );
+        }
+      }
+      return habit;
+    }).toList();
+
+    await _repository.saveHabits(state);
   }
 
-  Future<void> deleteHabit(String id)async{
+  Future<void> deleteHabit(String id) async {
     state = state.where((habit) => habit.id != id).toList();
     await _repository.saveHabits(state);
   }
 }
-final habitProvider = StateNotifierProvider<HabitNotifier, List<Habit>>((ref){
+
+final habitProvider = StateNotifierProvider<HabitNotifier, List<Habit>>((ref) {
   final repository = ref.watch(habitRepositoryProvider);
   return HabitNotifier(repository);
 });
